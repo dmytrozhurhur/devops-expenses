@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "expenses-db",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "expenses",
+      "Username": "expenses",
+      "SSLMode": "prefer"
+    }
+  }
+}
