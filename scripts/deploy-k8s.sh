@@ -32,21 +32,22 @@ already_running=false
 if kubectl get deployment app >/dev/null 2>&1; then
     already_running=true
 fi
-kubectl apply -f k8s/02-config-storage.yaml -f k8s/03-deployments.yaml -f k8s/04-log-reader.yaml
+kubectl apply -f k8s/02-config-storage.yaml -f k8s/03-deployments.yaml -f k8s/04-log-reader.yaml \
+    -f k8s/05-ingress.yaml
 # Тег образу не змінюється, тому для нового коду поди треба перезапустити
 if $already_running; then
     kubectl rollout restart deployment/app
 fi
 
 echo "5/5 Чекаю на готовність..."
-for name in db app log-reader; do
+for name in db app log-reader traefik; do
     kubectl rollout status "deployment/$name" --timeout=120s
 done
 
 for _ in $(seq 1 30); do
-    if curl -fs http://localhost:30080/expenses >/dev/null; then
-        kubectl get deployments,services
-        echo "Готово. Застосунок: http://localhost:30080"
+    if curl -fs http://localhost/expenses >/dev/null; then
+        kubectl get deployments,services,ingress
+        echo "Готово. Застосунок: http://localhost (через Ingress) або http://localhost:30080"
         exit 0
     fi
     sleep 1
