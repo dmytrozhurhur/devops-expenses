@@ -1,0 +1,36 @@
+# Окремий под, який читає логи застосунку з тієї самої папки ноди (hostPath)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-reader
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-reader
+  template:
+    metadata:
+      labels:
+        app: log-reader
+    spec:
+      volumes:
+        - name: logs
+          hostPath:
+            path: /var/log/expenses
+            type: DirectoryOrCreate
+      containers:
+        - name: reader
+          image: postgres:17-alpine
+          command: ["sh", "-c", "exec tail -n +1 -F /logs/app.log"]
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+              readOnly: true
+          # requests — скільки зарезервувати, limits — більше не давати
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
