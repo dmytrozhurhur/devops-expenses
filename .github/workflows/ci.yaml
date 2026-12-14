@@ -1,0 +1,54 @@
+# Перевірка кожного pull request у гілку main: тести, Docker-образ, пробний запуск
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Тести застосунку
+    runs-on: ubuntu-latest
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v5
+
+      - name: Встановити Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Зібрати застосунок (встановити залежності)
+        run: pip install -r requirements.txt
+
+      - name: Запустити тести
+        run: python -m pytest -v
+
+  image:
+    name: Docker-образ
+    # Образ збирається лише тоді, коли тести пройшли
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Отримати код
+        uses: actions/checkout@v5
+
+      - name: Зібрати образ
+        run: docker build -t expenses-ml:${{ github.sha }} .
+
+      - name: Запустити контейнер і перевірити передбачення
+        run: |
+          docker run -d --name app -p 8000:8000 expenses-ml:${{ github.sha }}
+          curl --fail --silent --show-error \
+            --retry 15 --retry-delay 1 --retry-all-errors \
+            -H "Content-Type: application/json" \
+            -d '{"description": "квиток на метро"}' \
+            http://localhost:8000/predict
+
+      - name: Показати журнал контейнера
+        if: always()
+        run: docker logs app

@@ -8,7 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.database import Base, engine, get_db
 from app.models import Expense
-from app.schemas import CategorySummary, ExpenseCreate, ExpenseOut
+from app.predict import predict_category
+from app.schemas import (
+    CategorySummary,
+    ExpenseCreate,
+    ExpenseOut,
+    PredictRequest,
+    PredictResponse,
+)
 
 
 @asynccontextmanager
@@ -23,6 +30,14 @@ app = FastAPI(title="Трекер витрат", lifespan=lifespan)
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
+@app.post("/predict", response_model=PredictResponse)
+def predict(data: PredictRequest):
+    try:
+        return predict_category(data.description)
+    except FileNotFoundError:
+        raise HTTPException(status_code=503, detail="Модель ще не навчена")
 
 
 @app.post("/expenses", response_model=ExpenseOut, status_code=201)
