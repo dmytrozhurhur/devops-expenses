@@ -3,6 +3,8 @@
 .claude/
 __pycache__/
 *.db
+model/
+.pytest_cache/
 CLAUDE.md
 PLAN.md
 tasks/

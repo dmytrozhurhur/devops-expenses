@@ -16,6 +16,17 @@ class ExpenseOut(ExpenseCreate):
     created_at: datetime | None = None
 
 
+class PredictRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=500)
+
+
+class PredictResponse(BaseModel):
+    category: str
+    confidence: float
+    model_accuracy: float
+    model_trained_at: str
+
+
 class CategorySummary(BaseModel):
     category: str
     total: float
