@@ -1,13 +1,9 @@
-# Застосунок і база в окремих Deployment, зв'язок між ними через Service.
-
-# ---------- База даних ----------
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: db
 spec:
   replicas: 1
-  # Спочатку зупинити стару копію: два PostgreSQL не можуть писати в одну папку
   strategy:
     type: Recreate
   selector:
@@ -30,7 +26,6 @@ spec:
                 name: expenses-secret
           ports:
             - containerPort: 5432
-          # requests — скільки зарезервувати, limits — більше не давати
           resources:
             requests:
               cpu: 50m
@@ -46,7 +41,6 @@ spec:
               command: ["sh", "-c", "pg_isready -h 127.0.0.1 -U $POSTGRES_USER -d $POSTGRES_DB"]
             periodSeconds: 3
 ---
-# Постійна внутрішня адреса бази: ім'я "db" працює лише всередині кластера
 apiVersion: v1
 kind: Service
 metadata:
@@ -59,7 +53,6 @@ spec:
     - port: 5432
       targetPort: 5432
 ---
-# ---------- Застосунок (дві однакові копії) ----------
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -74,13 +67,11 @@ spec:
       labels:
         app: app
     spec:
-      # Папка на диску самої ноди: її бачать і інші поди на цій ноді
       volumes:
         - name: logs
           hostPath:
             path: /var/log/expenses
             type: DirectoryOrCreate
-      # Папка створюється від root, а застосунок працює як користувач 1000
       initContainers:
         - name: prepare-logs
           image: postgres:17-alpine
@@ -95,10 +86,8 @@ spec:
           command: ["sh", "-c"]
           args:
             - |
-              # Увесь вивід записувати у спільний файл на ноді
               exec >> /logs/app.log 2>&1
               echo "=== запущено под $(hostname)"
-              # Дочекатися бази за іменем її Service
               until python -c "import os, socket; socket.create_connection((os.environ['DB_HOST'], int(os.environ['DB_PORT'])), 2)" 2>/dev/null; do
                 echo "чекаю на базу..."; sleep 2
               done
@@ -113,7 +102,6 @@ spec:
               value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(POSTGRES_DB)
           ports:
             - containerPort: 8000
-          # requests — скільки зарезервувати, limits — більше не давати
           resources:
             requests:
               cpu: 50m
@@ -129,7 +117,6 @@ spec:
               port: 8000
             periodSeconds: 3
 ---
-# Доступ до застосунку з комп'ютера: http://localhost:30080
 apiVersion: v1
 kind: Service
 metadata:

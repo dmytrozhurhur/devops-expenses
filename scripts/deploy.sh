@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Розгортає весь застосунок (app, PostgreSQL, pgAdmin) однією командою.
-# Запуск: bash scripts/deploy.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -13,7 +11,6 @@ fi
 
 echo "2/4 Перевіряю налаштування (.env)..."
 if [ ! -f .env ]; then
-    # На новому сервері .env ще немає: створюємо зі зразка з випадковими паролями
     while IFS= read -r line; do
         if [[ "$line" == *=change_me ]]; then
             line="${line%change_me}$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"

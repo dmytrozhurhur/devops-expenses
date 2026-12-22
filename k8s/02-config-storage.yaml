@@ -1,7 +1,3 @@
-# Налаштування та постійне сховище. Паролі тут не зберігаються:
-# Secret expenses-secret створюється з файлу .env окремою командою.
-
-# ---------- ConfigMap: звичайні (не секретні) налаштування ----------
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -10,7 +6,6 @@ data:
   DB_HOST: db
   DB_PORT: "5432"
 ---
-# ---------- PersistentVolume: саме сховище на диску ноди ----------
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -21,12 +16,10 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: manual
-  # Не стирати дані, навіть якщо заявку видалено
   persistentVolumeReclaimPolicy: Retain
   hostPath:
     path: /var/lib/expenses/pgdata
 ---
-# ---------- PersistentVolumeClaim: заявка бази на це сховище ----------
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

@@ -1,4 +1,3 @@
-# Перевірка кожного pull request у гілку main: тести, Docker-образ, пробний запуск
 name: CI
 
 on:
@@ -30,7 +29,6 @@ jobs:
 
   image:
     name: Docker-образ
-    # Образ збирається лише тоді, коли тести пройшли
     needs: test
     runs-on: ubuntu-latest
     steps:

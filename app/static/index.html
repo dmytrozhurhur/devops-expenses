@@ -77,7 +77,6 @@
 const $ = id => document.getElementById(id);
 const money = v => v.toLocaleString('uk-UA', { maximumFractionDigits: 2 }) + ' ₴';
 const colors = ['#4f46e5', '#9333ea', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444'];
-// textContent замість innerHTML: введений текст не виконується як код
 const el = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
 
 async function getJson(url) {
@@ -104,7 +103,6 @@ async function load() {
   $('list').replaceChildren(...items.reverse().map(x => {
     const tr = el('tr'), cat = el('td');
     cat.append(el('span', x.category, 'tag'));
-    // база зберігає час у UTC
     const date = x.created_at ? new Date(x.created_at + 'Z').toLocaleDateString('uk-UA') : '';
     const del = el('button', '✕', 'del'), actions = el('td');
     del.title = 'Видалити';

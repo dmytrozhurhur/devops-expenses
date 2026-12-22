@@ -1,10 +1,3 @@
-# PIPELINE DEFINITION
-# Name: expense-category
-# Description: Категорія витрати за її описом
-# Inputs:
-#    description: str [Default: 'квиток на автобус до Харкова']
-#    min_accuracy: float [Default: 0.7]
-#    test_share: float [Default: 0.25]
 components:
   comp-condition-1:
     dag:
@@ -116,7 +109,6 @@ deploymentSpec:
         - -ec
         - 'program_path=$(mktemp -d)
 
-
           printf "%s" "$0" > "$program_path/ephemeral_component.py"
 
           _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
@@ -149,7 +141,6 @@ deploymentSpec:
         - -ec
         - 'program_path=$(mktemp -d)
 
-
           printf "%s" "$0" > "$program_path/ephemeral_component.py"
 
           _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
@@ -176,7 +167,6 @@ deploymentSpec:
         - sh
         - -ec
         - 'program_path=$(mktemp -d)
-
 
           printf "%s" "$0" > "$program_path/ephemeral_component.py"
 
@@ -214,7 +204,6 @@ deploymentSpec:
         - sh
         - -ec
         - 'program_path=$(mktemp -d)
-
 
           printf "%s" "$0" > "$program_path/ephemeral_component.py"
 

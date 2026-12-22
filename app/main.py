@@ -17,20 +17,16 @@ from app.schemas import (
     PredictResponse,
 )
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     yield
 
-
 app = FastAPI(title="Трекер витрат", lifespan=lifespan)
-
 
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
-
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(data: PredictRequest):
@@ -38,7 +34,6 @@ def predict(data: PredictRequest):
         return predict_category(data.description)
     except FileNotFoundError:
         raise HTTPException(status_code=503, detail="Модель ще не навчена")
-
 
 @app.post("/expenses", response_model=ExpenseOut, status_code=201)
 def create_expense(data: ExpenseCreate, db: Session = Depends(get_db)):
@@ -48,11 +43,9 @@ def create_expense(data: ExpenseCreate, db: Session = Depends(get_db)):
     db.refresh(expense)
     return expense
 
-
 @app.get("/expenses", response_model=list[ExpenseOut])
 def list_expenses(db: Session = Depends(get_db)):
     return db.scalars(select(Expense).order_by(Expense.id)).all()
-
 
 @app.delete("/expenses/{expense_id}", status_code=204)
 def delete_expense(expense_id: int, db: Session = Depends(get_db)):
@@ -61,7 +54,6 @@ def delete_expense(expense_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Витрату не знайдено")
     db.delete(expense)
     db.commit()
-
 
 @app.get("/expenses/summary", response_model=list[CategorySummary])
 def expenses_summary(db: Session = Depends(get_db)):

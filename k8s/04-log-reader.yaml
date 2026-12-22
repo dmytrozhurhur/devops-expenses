@@ -1,4 +1,3 @@
-# Окремий под, який читає логи застосунку з тієї самої папки ноди (hostPath)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -26,7 +25,6 @@ spec:
             - name: logs
               mountPath: /logs
               readOnly: true
-          # requests — скільки зарезервувати, limits — більше не давати
           resources:
             requests:
               cpu: 10m

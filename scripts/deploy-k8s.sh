@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Розгортає застосунок у Kubernetes однією командою.
-# Запуск: bash scripts/deploy-k8s.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -27,14 +25,12 @@ kubectl create secret generic expenses-secret --from-env-file=.env \
     --dry-run=client -o yaml | kubectl apply -f -
 
 echo "4/5 Застосовую конфігурації..."
-# Чи застосунок уже був запущений раніше
 already_running=false
 if kubectl get deployment app >/dev/null 2>&1; then
     already_running=true
 fi
 kubectl apply -f k8s/02-config-storage.yaml -f k8s/03-deployments.yaml -f k8s/04-log-reader.yaml \
     -f k8s/05-ingress.yaml
-# Тег образу не змінюється, тому для нового коду поди треба перезапустити
 if $already_running; then
     kubectl rollout restart deployment/app
 fi
